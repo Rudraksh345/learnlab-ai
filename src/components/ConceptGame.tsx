@@ -54,7 +54,9 @@ const shuffleWithAnswer = (correct: string, others: string[]) => {
   const opts = [correct, ...others];
   for (let i = opts.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [opts[i], opts[j]] = [opts[j], opts[i]];
+    const tmp = opts[i] as string;
+    opts[i] = opts[j] as string;
+    opts[j] = tmp;
   }
   return { options: opts, correctIndex: opts.indexOf(correct) };
 };
@@ -84,8 +86,8 @@ function derivativeGame(): Game {
         xMin: -2,
         xMax: 2,
         fns: [
-          { f: (x) => a * Math.pow(x, n) + b * x, color: "hsl(var(--primary))", label: "f(x)" },
-          { f: (x) => a * n * Math.pow(x, n - 1) + b, color: "hsl(var(--success))", label: "f'(x)" },
+          { f: (x) => a * Math.pow(x, n) + b * x, color: "--primary", label: "f(x)" },
+          { f: (x) => a * n * Math.pow(x, n - 1) + b, color: "--success", label: "f'(x)" },
         ],
       },
     };
@@ -122,7 +124,7 @@ function integralGame(): Game {
         xMin: 0,
         xMax: 6,
         area: [0, v],
-        fns: [{ f: (x) => m * x, color: "hsl(var(--primary))", label: "f(x)" }],
+        fns: [{ f: (x) => m * x, color: "--primary", label: "f(x)" }],
       }),
     };
   });
@@ -195,7 +197,7 @@ function vectorGame(): Game {
           fns: [
             {
               f: (x) => (x >= 0 && x <= mag * Math.cos(th) + 0.001 ? (x * Math.tan(th)) : NaN),
-              color: "hsl(var(--primary))",
+              color: "--primary",
               label: "a",
             },
           ],
@@ -296,7 +298,7 @@ function limitGame(): Game {
       plot: {
         xMin: a - 3,
         xMax: a + 3,
-        fns: [{ f: (x) => x + a, color: "hsl(var(--primary))", label: "x + a" }],
+        fns: [{ f: (x) => x + a, color: "--primary", label: "x + a" }],
       },
     };
   });
@@ -330,8 +332,8 @@ function transformGame(): Game {
         xMin: -6,
         xMax: 6,
         fns: [
-          { f: (x) => (x - v) * (x - v), color: "hsl(var(--primary))", label: "y" },
-          { f: (x) => (x - c) * (x - c), color: "hsl(var(--muted-foreground))", label: "target" },
+          { f: (x) => (x - v) * (x - v), color: "--primary", label: "y" },
+          { f: (x) => (x - c) * (x - c), color: "--muted-foreground", label: "target" },
         ],
       }),
     };
@@ -366,7 +368,7 @@ function odeGame(): Game {
       plot: {
         xMin: -1,
         xMax: 1.5,
-        fns: [{ f: (x) => Math.exp(k * x), color: "hsl(var(--primary))", label: "y" }],
+        fns: [{ f: (x) => Math.exp(k * x), color: "--primary", label: "y" }],
       },
     };
   });
@@ -493,6 +495,9 @@ function Plotter({
     canvas.height = h * dpr;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    const styles = getComputedStyle(canvas);
+    const resolve = (c: string) =>
+      c.startsWith("--") ? styles.getPropertyValue(c).trim() || "#6366f1" : c;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
@@ -552,7 +557,7 @@ function Plotter({
       ctx.moveTo(px(a0), py(0));
       for (let i = 0; i <= 60; i++) {
         const x = a0 + ((a1 - a0) * i) / 60;
-        const y = fns[0].f(x);
+        const y = fns[0]!.f(x);
         ctx.lineTo(px(x), py(Number.isFinite(y) ? y : 0));
       }
       ctx.lineTo(px(a1), py(0));
@@ -561,7 +566,7 @@ function Plotter({
     }
 
     data.forEach((pts, i) => {
-      ctx.strokeStyle = fns[i].color;
+      ctx.strokeStyle = resolve(fns[i]!.color);
       ctx.lineWidth = i === 0 ? 2.5 : 1.8;
       ctx.beginPath();
       pts.forEach(([x, y], k) => (k ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y))));
@@ -587,7 +592,7 @@ export function ConceptGame({ context }: { context: string }) {
   const [correct, setCorrect] = useState(false);
 
   const round = game.rounds[index];
-  const finished = index >= game.rounds.length;
+  const finished = index >= game.rounds.length || !round;
 
   useEffect(() => {
     if (round && round.kind === "slider") setValue(round.start);
@@ -637,7 +642,7 @@ export function ConceptGame({ context }: { context: string }) {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {!finished && (
+        {!finished && round && (
           <>
             <div className="flex items-center gap-3">
               <Progress value={(index / game.rounds.length) * 100} className="flex-1" />
@@ -698,7 +703,7 @@ export function ConceptGame({ context }: { context: string }) {
                   min={round.min}
                   max={round.max}
                   step={round.step}
-                  onValueChange={([v]) => !locked && setValue(v)}
+                  onValueChange={([v]) => !locked && setValue(v ?? value)}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-lg bg-secondary px-3 py-1 font-mono text-xs text-secondary-foreground">
