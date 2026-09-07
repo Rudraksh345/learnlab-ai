@@ -498,6 +498,9 @@ function Plotter({
     const styles = getComputedStyle(canvas);
     const resolve = (c: string) =>
       c.startsWith("--") ? styles.getPropertyValue(c).trim() || "#6366f1" : c;
+    const styles = getComputedStyle(canvas);
+    const resolve = (c: string) =>
+      c.startsWith("--") ? styles.getPropertyValue(c).trim() || "#6366f1" : c;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
