@@ -41,7 +41,14 @@ export async function callGateway(
       throw new Error("Too many requests right now. Please wait a moment and try again.");
     }
     if (res.status === 402) {
-      throw new Error("AI credits are exhausted. Please add credits to continue.");
+      throw new Error(
+        "masterMath has run out of AI credits. The app owner can add more credits in Lovable (Settings → Plans & credits), then this will work again right away.",
+      );
+    }
+    if (res.status === 403) {
+      throw new Error(
+        "AI access is currently blocked for this app. The owner needs to re-enable AI or raise the credit limit in Lovable settings.",
+      );
     }
     const detail = await res.text().catch(() => "");
     throw new Error(`AI request failed (${res.status}): ${detail.slice(0, 300)}`);
