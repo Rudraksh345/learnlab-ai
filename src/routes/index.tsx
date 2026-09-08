@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, GraduationCap, HelpCircle } from "lucide-react";
+import { BookOpen, GraduationCap, HelpCircle, Sigma } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadPanel } from "@/components/UploadPanel";
 import { StudyDashboard } from "@/components/StudyDashboard";
+import { OfflineLab } from "@/components/OfflineLab";
 
 import { QuestionMode } from "@/components/QuestionMode";
 import { analyzePage } from "@/lib/study.functions";
