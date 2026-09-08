@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, GraduationCap, HelpCircle } from "lucide-react";
+import { BookOpen, GraduationCap, HelpCircle, Sigma } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadPanel } from "@/components/UploadPanel";
 import { StudyDashboard } from "@/components/StudyDashboard";
+import { OfflineLab } from "@/components/OfflineLab";
 
 import { QuestionMode } from "@/components/QuestionMode";
 import { analyzePage } from "@/lib/study.functions";
@@ -90,18 +91,24 @@ function Index() {
           <StudyDashboard pack={pack} onReset={() => setPack(null)} />
         ) : (
           <Tabs defaultValue="page" className="w-full">
-            <TabsList className="mx-auto grid h-auto w-full max-w-md grid-cols-2 gap-1 rounded-2xl bg-card p-1.5 shadow-[var(--shadow-card)]">
+            <TabsList className="mx-auto grid h-auto w-full max-w-md grid-cols-3 gap-1 rounded-2xl bg-card p-1.5 shadow-[var(--shadow-card)]">
               <TabsTrigger
                 value="page"
                 className="gap-1.5 rounded-xl px-3 py-2 text-sm data-[state=active]:bg-gradient-hero data-[state=active]:text-primary-foreground"
               >
-                <BookOpen className="size-4" /> Notes page
+                <BookOpen className="size-4" /> Notes
               </TabsTrigger>
               <TabsTrigger
                 value="question"
                 className="gap-1.5 rounded-xl px-3 py-2 text-sm data-[state=active]:bg-gradient-hero data-[state=active]:text-primary-foreground"
               >
-                <HelpCircle className="size-4" /> Question / Example
+                <HelpCircle className="size-4" /> Question
+              </TabsTrigger>
+              <TabsTrigger
+                value="free"
+                className="gap-1.5 rounded-xl px-3 py-2 text-sm data-[state=active]:bg-gradient-hero data-[state=active]:text-primary-foreground"
+              >
+                <Sigma className="size-4" /> Free mode
               </TabsTrigger>
             </TabsList>
 
@@ -111,6 +118,10 @@ function Index() {
 
             <TabsContent value="question" className="mt-6">
               <QuestionMode />
+            </TabsContent>
+
+            <TabsContent value="free" className="mt-6">
+              <OfflineLab />
             </TabsContent>
           </Tabs>
         )}
